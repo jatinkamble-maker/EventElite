@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Browse 10+ premium banquet halls – filter by rating, distance and price. View photo galleries and book your perfect venue."/>
+  <title>Banquet Halls – EventElite</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--gold:#c9a84c;--gold-light:#f0d080;--dark:#0d0d1a;--dark2:#15152b;--card:#1a1a30;--text:#e8e8f0;--muted:#8888aa}
+    body{font-family:'Inter',sans-serif;background:var(--dark);color:var(--text)}
+    nav{position:sticky;top:0;z-index:999;background:rgba(13,13,26,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(201,168,76,.25);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:64px}
+    .logo{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold);text-decoration:none}
+    .logo span{color:var(--text)}
+    .nav-links{display:flex;gap:.25rem;list-style:none}
+    .nav-links a{display:block;padding:.45rem .85rem;color:var(--muted);text-decoration:none;font-size:.875rem;font-weight:500;border-radius:6px;transition:color .2s,background .2s}
+    .nav-links a:hover,.nav-links a.active{color:var(--gold);background:rgba(201,168,76,.1)}
+    .burger{display:none;flex-direction:column;gap:5px;cursor:pointer}
+    .burger span{display:block;width:24px;height:2px;background:var(--gold);border-radius:2px}
+
+    .page-hero{background:linear-gradient(135deg,#1a0a2e,#0d0d1a,#0a1a2e);padding:4rem 2rem 3rem;text-align:center;position:relative;overflow:hidden}
+    .page-hero::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1400&q=60') center/cover;opacity:.15}
+    .hi{position:relative;z-index:1}
+    .badge{display:inline-block;padding:.35rem 1rem;background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.4);border-radius:50px;font-size:.78rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:1rem}
+    .page-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.5rem);background:linear-gradient(135deg,#fff 30%,var(--gold-light));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.75rem}
+    .page-hero p{color:var(--muted);max-width:540px;margin:0 auto;line-height:1.7}
+
+    /* SEARCH BAR */
+    .search-section{background:var(--dark2);padding:2rem;border-bottom:1px solid rgba(255,255,255,.06)}
+    .search-row{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+    .search-box{flex:2;min-width:220px;position:relative}
+    .search-box input{width:100%;padding:.75rem 1rem .75rem 2.8rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:var(--text);font-size:.9rem;font-family:'Inter',sans-serif;transition:border-color .2s}
+    .search-box input:focus{outline:none;border-color:var(--gold)}
+    .search-box::before{content:'🔍';position:absolute;left:.85rem;top:50%;transform:translateY(-50%);font-size:.9rem}
+    .filter-group{display:flex;flex-wrap:wrap;gap:.75rem;flex:3}
+    .filter-select{padding:.7rem 1rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:var(--text);font-size:.85rem;font-family:'Inter',sans-serif;cursor:pointer;min-width:150px}
+    .filter-select:focus{outline:none;border-color:var(--gold)}
+    /* Select Dropdowns – highlighted in gold/purple */
+    #sortBy, #priceRange{background:linear-gradient(135deg,rgba(201,168,76,.12),rgba(123,94,167,.12));border:1.5px solid var(--gold);color:var(--gold);font-weight:600}
+    #sortBy:focus, #priceRange:focus{border-color:var(--gold-light);color:var(--gold-light)}
+    .filter-select option{background:#15152b;color:var(--text);font-weight:400}
+    .search-btn{padding:.75rem 1.5rem;background:linear-gradient(135deg,var(--gold),#a0742a);color:#0d0d1a;font-weight:700;font-size:.9rem;border:none;border-radius:10px;cursor:pointer;transition:transform .2s,box-shadow .2s;font-family:'Inter',sans-serif}
+    .search-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(201,168,76,.4)}
+
+    /* HALLS GRID */
+    .main{padding:3rem 2rem 5rem;max-width:1280px;margin:0 auto}
+    .result-count{font-size:.85rem;color:var(--muted);margin-bottom:1.5rem}
+    .result-count span{color:var(--gold);font-weight:600}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.75rem}
+    .hall-card{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:18px;overflow:hidden;transition:transform .3s,box-shadow .3s,border-color .3s}
+    .hall-card:hover{transform:translateY(-8px);box-shadow:0 24px 60px rgba(0,0,0,.45);border-color:rgba(201,168,76,.3)}
+    .img-wrap{position:relative;overflow:hidden;cursor:pointer}
+    .hall-card img{width:100%;height:210px;object-fit:cover;transition:transform .4s;display:block}
+    .hall-card:hover img{transform:scale(1.07)}
+    .hall-badge{position:absolute;top:.75rem;right:.75rem;padding:.25rem .75rem;border-radius:50px;font-size:.72rem;font-weight:700}
+    .badge-green{background:rgba(52,199,89,.2);color:#34c759;border:1px solid rgba(52,199,89,.3)}
+    .badge-orange{background:rgba(255,149,0,.2);color:#ff9500;border:1px solid rgba(255,149,0,.3)}
+    .badge-red{background:rgba(255,59,48,.2);color:#ff3b30;border:1px solid rgba(255,59,48,.3)}
+    .photo-count{position:absolute;bottom:.7rem;left:.7rem;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);color:#fff;font-size:.72rem;padding:.2rem .6rem;border-radius:6px;display:flex;align-items:center;gap:.3rem}
+    .hbody{padding:1.4rem}
+    .hbody h3{font-size:1.1rem;font-weight:600;margin-bottom:.3rem}
+    .location{font-size:.8rem;color:var(--muted);margin-bottom:.65rem}
+    .stars{display:flex;align-items:center;gap:2px;margin-bottom:.75rem}
+    .star{color:#ffd700;font-size:.9rem}
+    .star.empty{color:#333}
+    .hall-meta{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+    .hchip{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;padding:.25rem .65rem;background:rgba(255,255,255,.06);border-radius:50px;color:var(--text)}
+    .price-row{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1rem}
+    .price{font-size:1.2rem;font-weight:700;color:var(--gold)}
+    .price sub{font-size:.7rem;color:var(--muted);font-weight:400}
+    .contact{font-size:.8rem;color:var(--muted)}
+    .btn-row{display:flex;gap:.75rem}
+    .btn-sel{flex:1;padding:.7rem;background:linear-gradient(135deg,var(--gold),#a0742a);color:#0d0d1a;font-weight:700;font-size:.875rem;border:none;border-radius:10px;cursor:pointer;transition:transform .2s,box-shadow .2s;font-family:'Inter',sans-serif}
+    .btn-sel:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(201,168,76,.4)}
+    .btn-view{flex:1;padding:.7rem;background:transparent;color:var(--gold);font-weight:600;font-size:.875rem;border:1.5px solid var(--gold);border-radius:10px;cursor:pointer;transition:background .2s;font-family:'Inter',sans-serif}
+    .btn-view:hover{background:rgba(201,168,76,.1)}
+
+    /* ===== GALLERY LIGHTBOX ===== */
+    .gallery-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:2000;flex-direction:column;align-items:center;justify-content:center;padding:1rem}
+    .gallery-ov.open{display:flex}
+    .gallery-header{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:900px;margin-bottom:1rem}
+    .gallery-title{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--gold)}
+    .gallery-close{background:none;border:none;color:#fff;font-size:1.8rem;cursor:pointer;line-height:1;padding:.25rem}
+    .gallery-main{position:relative;width:100%;max-width:900px;border-radius:16px;overflow:hidden;background:#000}
+    .gallery-main img{width:100%;max-height:60vh;object-fit:contain;display:block;transition:opacity .3s}
+    .gallery-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);border:none;color:#fff;font-size:2rem;width:48px;height:48px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+    .gallery-nav:hover{background:rgba(201,168,76,.6)}
+    .gallery-prev{left:.75rem}
+    .gallery-next{right:.75rem}
+    .gallery-thumbs{display:flex;gap:.5rem;margin-top:.85rem;flex-wrap:wrap;justify-content:center;max-width:900px}
+    .gallery-thumb{width:70px;height:50px;object-fit:cover;border-radius:8px;cursor:pointer;opacity:.55;border:2px solid transparent;transition:opacity .2s,border-color .2s}
+    .gallery-thumb.active,.gallery-thumb:hover{opacity:1;border-color:var(--gold)}
+    .gallery-counter{color:var(--muted);font-size:.8rem;text-align:center;margin-top:.5rem}
+
+    /* MAP MODAL */
+    .map-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:3000;align-items:center;justify-content:center;padding:1rem}
+    .map-ov.open{display:flex}
+    .map-box{background:var(--dark2);border:1px solid rgba(201,168,76,.3);border-radius:20px;overflow:hidden;width:100%;max-width:780px;position:relative;animation:mi .25s ease}
+    .map-topbar{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.4rem;border-bottom:1px solid rgba(255,255,255,.07)}
+    .map-hall-name{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);display:flex;align-items:center;gap:.5rem}
+    .map-close{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;transition:color .2s}
+    .map-close:hover{color:#fff}
+    .map-frame{width:100%;height:380px;border:none;display:block}
+    .map-footer{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.4rem;gap:.75rem;flex-wrap:wrap}
+    .map-address{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.4rem}
+    .map-btns{display:flex;gap:.65rem}
+    .btn-open-maps{padding:.55rem 1.1rem;background:rgba(201,168,76,.12);color:var(--gold);border:1.5px solid rgba(201,168,76,.4);border-radius:9px;font-size:.82rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .2s}
+    .btn-open-maps:hover{background:rgba(201,168,76,.22)}
+    .btn-photos{padding:.55rem 1.1rem;background:linear-gradient(135deg,var(--gold),#a0742a);color:#0d0d1a;border:none;border-radius:9px;font-size:.82rem;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s}
+    .btn-photos:hover{transform:translateY(-2px);box-shadow:0 5px 18px rgba(201,168,76,.35)}
+
+    @keyframes mi{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+
+    footer{background:#080810;border-top:1px solid rgba(201,168,76,.15);padding:2rem;text-align:center}
+    .fl{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--gold);margin-bottom:.4rem}
+    footer p{font-size:.8rem;color:var(--muted)}
+    @media(max-width:768px){.nav-links{display:none;flex-direction:column;position:absolute;top:64px;left:0;right:0;background:var(--dark2);padding:1rem}.nav-links.open{display:flex}.burger{display:flex}.search-row{flex-direction:column}}
+  </style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="index.html">Event<span>Elite</span></a>
+  <ul class="nav-links" id="nl">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="functions.html">Functions</a></li>
+    <li><a href="halls.html" class="active">Halls</a></li>
+    <li><a href="decorators.html">Decorators</a></li>
+    <li><a href="foodmenu.html">Food Menu</a></li>
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="burger" onclick="document.getElementById('nl').classList.toggle('open')"><span></span><span></span><span></span></div>
+</nav>
+
+<div class="page-hero">
+  <div class="hi">
+    <div class="badge">✦ Premium Venues</div>
+    <h1>Banquet Halls</h1>
+    <p>Discover stunning venues for every occasion — click "View Map" to see the location on map.</p>
+  </div>
+</div>
+
+<div class="search-section">
+  <div class="search-row">
+    <div class="search-box"><input type="text" id="searchInput" placeholder="Search halls by name or location…" oninput="filterHalls()"/></div>
+    <div class="filter-group">
+      <select class="filter-select" id="sortBy" onchange="filterHalls()">
+        <option value="">Sort By</option>
+        <option value="rating">⭐ Highest Rating</option>
+        <option value="price-low">💰 Price: Low to High</option>
+        <option value="price-high">💰 Price: High to Low</option>
+        <option value="nearest">📍 Nearest First</option>
+      </select>
+      <select class="filter-select" id="priceRange" onchange="filterHalls()">
+        <option value="">All Price Ranges</option>
+        <option value="budget">Budget (Under ₹50k)</option>
+        <option value="mid">Mid-Range (₹50k - ₹1.5L)</option>
+        <option value="premium">Premium (Above ₹1.5L)</option>
+      </select>
+    
+    </div>
+    <button class="search-btn" onclick="filterHalls()">Search Halls</button>
+  </div>
+</div>
+
+<div class="main">
+  <p class="result-count">Showing <span id="count">10</span> halls near Mumbai</p>
+  <div class="grid" id="hallsGrid">
+
+    <!-- HALL 1 -->
+    <div class="hall-card" data-name="The Grand Majestic" data-rating="4.9" data-price="200000" data-range="premium" data-dist="2">
+      <div class="img-wrap" onclick="openGallery('The Grand Majestic',0)">
+        <img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=600&q=80" alt="The Grand Majestic"/>
+        <span class="hall-badge badge-green">Available</span>
+        <span class="photo-count">📷 6 Photos</span>
+      </div>
+      <div class="hbody">
+        <h3>The Grand Majestic</h3>
+        <p class="location">📍 Juhu, Mumbai – 2 km away</p>
+        <div class="stars"><span class="star">★★★★★</span><span style="margin-left:6px;font-size:.8rem;color:var(--muted)">(4.9 · 312 reviews)</span></div>
+        <div class="hall-meta"><span class="hchip">👥 2000 Guests</span><span class="hchip">🅿️ Parking</span><span class="hchip">❄️ AC</span><span class="hchip">🍽️ In-house Chef</span></div>
+        <div class="price-row"><div><div class="price">₹2,00,000<sub>/day</sub></div><div class="contact">📞 +91 98200 11111</div></div></div>
+        <div class="btn-row">
+          <button class="btn-view" onclick="openMap('The Grand Majestic')">📍 View Map</button>
+          <a class="btn-sel" href="booking.html?hall=The%20Grand%20Majestic&price=%E2%82%B92%2C00%2C000" style="text-decoration:none;text-align:center">Book Hall</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALL 2 -->
+    <div class="hall-card" data-name="Royal Garden Palace" data-rating="4.7" data-price="150000" data-range="premium" data-dist="5">
+      <div class="img-wrap" onclick="openGallery('Royal Garden Palace',0)">
+        <img src="https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?w=600&q=80" alt="Royal Garden Palace"/>
+        <span class="hall-badge badge-green">Available</span>
+        <span class="photo-count">📷 5 Photos</span>
+      </div>
+      <div class="hbody">
+        <h3>Royal Garden Palace</h3>
+        <p class="location">📍 Andheri West, Mumbai – 5 km away</p>
+        <div class="stars"><span class="star">★★★★★</span><span style="margin-left:6px;font-size:.8rem;color:var(--muted)">(4.7 · 245 reviews)</span></div>
+        <div class="hall-meta"><span class="hchip">👥 1500 Guests</span><span class="hchip">🌿 Garden</span><span class="hchip">❄️ AC</span></div>
+        <div class="price-row"><div><div class="price">₹1,50,000<sub>/day</sub></div><div class="contact">📞 +91 97300 22222</div></div></div>
+        <div class="btn-row">
+          <button class="btn-view" onclick="openMap('Royal Garden Palace')">📍 View Map</button>
+          <a class="btn-sel" href="booking.html?hall=Royal%20Garden%20Palace&price=%E2%82%B91%2C50%2C000" style="text-decoration:none;text-align:center">Book Hall</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALL 3 -->
+    <div class="hall-card" data-name="The Crystal Ballroom" data-rating="4.5" data-price="120000" data-range="mid" data-dist="3">
+      <div class="img-wrap" onclick="openGallery('The Crystal Ballroom',0)">
+        <img src="https://images.unsplash.com/photo-1562516155-e0c1ee44059b?w=600&q=80" alt="Crystal Ballroom"/>
+        <span class="hall-badge badge-orange">Limited Slots</span>
+        <span class="photo-count">📷 6 Photos</span>
+      </div>
+      <div class="hbody">
+        <h3>The Crystal Ballroom</h3>
+        <p class="location">📍 Bandra, Mumbai – 3 km away</p>
+
+        <div class="stars"><span class="star">★★★★</span><span class="star empty">☆</span><span style="margin-left:6px;font-size:.8rem;color:var(--muted)">(4.5 · 189 reviews)</span></div>
+        <div class="hall-meta"><span class="hchip">👥 1000 Guests</span><span class="hchip">🍽️ In-house Chef</span><span class="hchip">❄️ AC</span></div>
+        <div class="price-row"><div><div class="price">₹1,20,000<sub>/day</sub></div><div class="contact">📞 +91 96100 33333</div></div></div>
+        <div class="btn-row">
+          <button class="btn-view" onclick="openMap('The Crystal Ballroom')">📍 View Map</button>
+          <a class="btn-sel" href="booking.html?hall=The%20Crystal%20Ballroom&price=%E2%82%B91%2C20%2C000" style="text-decoration:none;text-align:center">Book Hall</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALL 4 -->
+    <div class="hall-card" data-name="Heritage Manor" data-rating="4.8" data-price="180000" data-range="premium" data-dist="9">
+      <div class="img-wrap" onclick="openGallery('Heritage Manor',0)">
+        <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=600&q=80" alt="Heritage Manor"/>
+        <span class="hall-badge badge-orange">Booking Fast</span>
+        <span class="photo-count">📷 6 Photos</span>
+      </div>
+      <div class="hbody">
+        <h3>Heritage Manor</h3>
+        <p class="location">📍 Powai, Mumbai – 9 km away</p>
+        <div class="stars"><span class="star">★★★★★</span><span style="margin-left:6px;font-size:.8rem;color:var(--muted)">(4.8 · 276 reviews)</span></div>
+        <div class="hall-meta"><span class="hchip">👥 1800 Guests</span><span class="hchip">🌿 Lawn</span><span class="hchip">🍾 Bar</span></div>
+        <div class="price-row"><div><div class="price">₹1,80,000<sub>/day</sub></div><div class="contact">📞 +91 91200 66666</div></div></div>
+        <div class="btn-row">
+          <button class="btn-view" onclick="openMap('Heritage Manor')">📍 View Map</button>
+          <a class="btn-sel" href="booking.html?hall=Heritage%20Manor&price=%E2%82%B91%2C80%2C000" style="text-decoration:none;text-align:center">Book Hall</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALL 5 -->
+    <div class="hall-card" data-name="Sunshine Convention Centre" data-rating="4.3" data-price="80000" data-range="mid" data-dist="7">
+      <div class="img-wrap" onclick="openGallery('Sunshine Convention Centre',0)">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxITLEMNZNH5CRMq21Aj9JRcX31EbVfkh5fw&s" alt="Sunshine Convention"/>
+        <span class="hall-badge badge-green">Available</span>
+        <span class="photo-count">📷 5 Photos</span>
+      </div>
+      <div class="hbody">
+        <h3>Sunshine Convention Centre</h3>
+        <p class="location">📍 Thane, Mumbai – 7 km away</p>
+        <div class="stars"><span class="star">★★★★</span><span class="star empty">☆</span><span style="margin-left:6px;font-size:.8rem;color:var(--muted)">(4.3 · 134 reviews)</span></div>
+        <div class="hall-meta"><span class="hchip">👥 800 Guests</span><span class="hchip">🅿️ Parking</span><span class="hchip">📡 AV Setup</span></div>
+        <div class="price-row"><div><div class="price">₹80,000<sub>/day</sub></div><div class="contact">📞 +91 95000 44444</div></div></div>
+        <div class="btn-row">
+          <button class="btn-view" onclick="openMap('Sunshine Convention Centre')">📍 View Map</button>
+          <a class="btn-sel" href="booking.html?hall=Sunshine%20Convention%20Centre&price=%E2%82%B980%2C000" style="text-decoration:none;text-align:center">Book Hall</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALL 6 -->
+    <div class="hall-card" data-name="Pearl Banquet Hall" data-rating="4.1" data-price="45000" data-range="budget" data-dist="1.5">
+      <div class="img-wrap" onclick="openGallery('Pearl Banquet Hall',0)">
+        <img src="https://images.unsplash.com/photo-1568495248636-6432b97bd949?w=600&q=80" alt="Pearl Banquet"/>
+        <span class="hall-badge badge-green">Available</span>
+        <span class="photo-count">📷 4 Photos</span>
+      </div>
+      <div class="hbody">
+        <h3>Pearl Banquet Hall</h3>
+        <p class="location">📍 Goregaon, Mumbai – 1.5 km away</p>
+        <div class="stars"><span class="star">★★★★</span><span class="star empty">☆</span><span style="margin-left:6px;font-size:.8rem;color:var(--muted)">(4.1 · 98 reviews)</span></div>
+        <div class="hall-meta"><span class="hchip">👥 400 Guests</span><span class="hchip">❄️ AC</span><span class="hchip">🎵 DJ Setup</span></div>
+        <div class="price-row"><div><div class="price">₹45,000<sub>/day</sub></div><div class="contact">📞 +91 93400 55555</div></div></div>
+        <div class="btn-row">
+          <button class="btn-view" onclick="openMap('Pearl Banquet Hall')">📍 View Map</button>
+          <a class="btn-sel" href="booking.html?hall=Pearl%20Banquet%20Hall&price=%E2%82%B945%2C000" style="text-decoration:none;text-align:center">Book Hall</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALL 7 -->
+    <div class="hall-card" data-name="The Ivory Terrace" data-rating="4.6" data-price="95000" data-range="mid" data-dist="4">
+      <div class="img-wrap" onclick="openGallery('The Ivory Terrace',0)">
+        <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=600&q=80" alt="Ivory Terrace"/>
+        <span class="hall-badge badge-green">Available</span>
+        <span class="photo-count">📷 5 Photos</span>
+      </div>
+      <div class="hbody">
+        <h3>The Ivory Terrace</h3>
+        <p class="location">📍 Malad, Mumbai – 4 km away</p>
+        <div class="stars"><span class="star">★★★★</span><span class="star empty">☆</span><span style="margin-left:6px;font-size:.8rem;color:var(--muted)">(4.6 · 201 reviews)</span></div>
+        <div class="hall-meta"><span class="hchip">👥 700 Guests</span><span class="hchip">🌆 Rooftop</span><span class="hchip">❄️ AC</span></div>
+        <div class="price-row"><div><div class="price">₹95,000<sub>/day</sub></div><div class="contact">📞 +91 99100 77777</div></div></div>
+        <div class="btn-row">
+          <button class="btn-view" onclick="openMap('The Ivory Terrace')">📍 View Map</button>
+          <a class="btn-sel" href="booking.html?hall=The%20Ivory%20Terrace&price=%E2%82%B995%2C000" style="text-decoration:none;text-align:center">Book Hall</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALL 8 -->
+    <div class="hall-card" data-name="The Sapphire Grand" data-rating="4.9" data-price="250000" data-range="premium" data-dist="12">
+      <div class="img-wrap" onclick="openGallery('The Sapphire Grand',0)">
+        <img src="https://images.unsplash.com/photo-1549924231-f129b911e442?w=600&q=80" alt="Sapphire Grand"/>
+        <span class="hall-badge badge-orange">Booking Fast</span>
+        <span class="photo-count">📷 6 Photos</span>
+      </div>
+      <div class="hbody">
+        <h3>The Sapphire Grand</h3>
+        <p class="location">📍 Navi Mumbai – 12 km away</p>
+        <div class="stars"><span class="star">★★★★★</span><span style="margin-left:6px;font-size:.8rem;color:var(--muted)">(4.9 · 391 reviews)</span></div>
+        <div class="hall-meta"><span class="hchip">👥 3000 Guests</span><span class="hchip">🌿 Lawn + Hall</span><span class="hchip">🍾 Full Bar</span></div>
+        <div class="price-row"><div><div class="price">₹2,50,000<sub>/day</sub></div><div class="contact">📞 +91 97600 88888</div></div></div>
+        <div class="btn-row">
+          <button class="btn-view" onclick="openMap('The Sapphire Grand')">📍 View Map</button>
+          <a class="btn-sel" href="booking.html?hall=The%20Sapphire%20Grand&price=%E2%82%B92%2C50%2C000" style="text-decoration:none;text-align:center">Book Hall</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALL 9 -->
+    <div class="hall-card" data-name="Lotus Lake Resort" data-rating="4.4" data-price="70000" data-range="mid" data-dist="16">
+      <div class="img-wrap" onclick="openGallery('Lotus Lake Resort',0)">
+        <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600&q=80" alt="Lotus Lake Resort"/>
+        <span class="hall-badge badge-green">Available</span>
+        <span class="photo-count">📷 5 Photos</span>
+      </div>
+      <div class="hbody">
+        <h3>Lotus Lake Resort</h3>
+        <p class="location">📍 Karjat, Mumbai Region – 16 km away</p>
+        <div class="stars"><span class="star">★★★★</span><span class="star empty">☆</span><span style="margin-left:6px;font-size:.8rem;color:var(--muted)">(4.4 · 158 reviews)</span></div>
+        <div class="hall-meta"><span class="hchip">👥 600 Guests</span><span class="hchip">🏊 Pool</span><span class="hchip">🌳 Nature View</span></div>
+        <div class="price-row"><div><div class="price">₹70,000<sub>/day</sub></div><div class="contact">📞 +91 94500 99999</div></div></div>
+        <div class="btn-row">
+          <button class="btn-view" onclick="openMap('Lotus Lake Resort')">📍 View Map</button>
+          <a class="btn-sel" href="booking.html?hall=Lotus%20Lake%20Resort&price=%E2%82%B970%2C000" style="text-decoration:none;text-align:center">Book Hall</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALL 10 -->
+    <div class="hall-card" data-name="The Emerald Suite" data-rating="4.2" data-price="35000" data-range="budget" data-dist="2.5">
+      <div class="img-wrap" onclick="openGallery('The Emerald Suite',0)">
+        <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600&q=80" alt="Emerald Suite"/>
+        <span class="hall-badge badge-green">Available</span>
+        <span class="photo-count">📷 4 Photos</span>
+      </div>
+      <div class="hbody">
+        <h3>The Emerald Suite</h3>
+        <p class="location">📍 Borivali, Mumbai – 2.5 km away</p>
+        <div class="stars"><span class="star">★★★★</span><span class="star empty">☆</span><span style="margin-left:6px;font-size:.8rem;color:var(--muted)">(4.2 · 87 reviews)</span></div>
+        <div class="hall-meta"><span class="hchip">👥 250 Guests</span><span class="hchip">❄️ AC</span><span class="hchip">🎤 PA System</span></div>
+        <div class="price-row"><div><div class="price">₹35,000<sub>/day</sub></div><div class="contact">📞 +91 93000 10101</div></div></div>
+        <div class="btn-row">
+          <button class="btn-view" onclick="openMap('The Emerald Suite')">📍 View Map</button>
+          <a class="btn-sel" href="booking.html?hall=The%20Emerald%20Suite&price=%E2%82%B935%2C000" style="text-decoration:none;text-align:center">Book Hall</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== MAP MODAL ===== -->
+<div class="map-ov" id="mapOv" onclick="if(event.target===this)closeMap()">
+  <div class="map-box">
+    <div class="map-topbar">
+      <div class="map-hall-name">📍 <span id="mapHallName">Venue Location</span></div>
+      <button class="map-close" onclick="closeMap()">✕</button>
+    </div>
+    <iframe id="mapFrame" class="map-frame" src="" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="map-footer">
+      <div class="map-address" id="mapAddress">📍 Mumbai, Maharashtra</div>
+      <div class="map-btns">
+        <a id="mapLink" class="btn-open-maps" href="#" target="_blank">🗺️ Open in Google Maps</a>
+        <button class="btn-photos" id="btnViewPhotos" onclick="switchToGallery()">📷 View Photos</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GALLERY LIGHTBOX ===== -->
+<div class="gallery-ov" id="galleryOv" onclick="if(event.target===this)closeGallery()">
+  <div class="gallery-header">
+    <div class="gallery-title" id="galleryTitle">Hall Photos</div>
+    <button class="gallery-close" onclick="closeGallery()">✕</button>
+  </div>
+  <div class="gallery-main">
+    <img id="galleryImg" src="" alt="Hall Photo"/>
+    <button class="gallery-nav gallery-prev" onclick="changeImg(-1)">‹</button>
+    <button class="gallery-nav gallery-next" onclick="changeImg(1)">›</button>
+  </div>
+  <div class="gallery-thumbs" id="galleryThumbs"></div>
+  <div class="gallery-counter" id="galleryCounter">1 / 6</div>
+</div>
+
+
+<footer><div class="fl">EventElite</div><p>© 2026 EventElite. All rights reserved.</p></footer>
+
+<script>
+  // ── Hall location data ──
+  const hallLocations = {
+    'The Grand Majestic':        { address:'Juhu, Mumbai, Maharashtra', lat:19.0989, lng:72.8263, mapsUrl:'https://www.google.com/maps?q=Juhu,Mumbai,Maharashtra' },
+    'Royal Garden Palace':       { address:'Andheri West, Mumbai, Maharashtra', lat:19.1290, lng:72.8348, mapsUrl:'https://www.google.com/maps?q=Andheri+West,Mumbai,Maharashtra' },
+    'The Crystal Ballroom':      { address:'Bandra West, Mumbai, Maharashtra', lat:19.0596, lng:72.8295, mapsUrl:'https://www.google.com/maps?q=Bandra+West,Mumbai,Maharashtra' },
+    'Heritage Manor':            { address:'Powai, Mumbai, Maharashtra', lat:19.1197, lng:72.9073, mapsUrl:'https://www.google.com/maps?q=Powai,Mumbai,Maharashtra' },
+    'Sunshine Convention Centre':{ address:'Thane West, Maharashtra', lat:19.2183, lng:72.9781, mapsUrl:'https://www.google.com/maps?q=Thane+West,Maharashtra' },
+    'Pearl Banquet Hall':        { address:'Goregaon East, Mumbai, Maharashtra', lat:19.1663, lng:72.8526, mapsUrl:'https://www.google.com/maps?q=Goregaon+East,Mumbai,Maharashtra' },
+    'The Ivory Terrace':         { address:'Malad West, Mumbai, Maharashtra', lat:19.1865, lng:72.8479, mapsUrl:'https://www.google.com/maps?q=Malad+West,Mumbai,Maharashtra' },
+    'The Sapphire Grand':        { address:'Vashi, Navi Mumbai, Maharashtra', lat:19.0759, lng:73.0048, mapsUrl:'https://www.google.com/maps?q=Vashi,Navi+Mumbai,Maharashtra' },
+    'Lotus Lake Resort':         { address:'Karjat, Raigad, Maharashtra', lat:18.9141, lng:73.3267, mapsUrl:'https://www.google.com/maps?q=Karjat,Raigad,Maharashtra' },
+    'The Emerald Suite':         { address:'Borivali West, Mumbai, Maharashtra', lat:19.2290, lng:72.8567, mapsUrl:'https://www.google.com/maps?q=Borivali+West,Mumbai,Maharashtra' }
+  };
+
+  let currentMapHall = '';
+
+  function openMap(hallName) {
+    currentMapHall = hallName;
+    const loc = hallLocations[hallName];
+    if (!loc) return;
+    document.getElementById('mapHallName').textContent = hallName;
+    document.getElementById('mapAddress').textContent = '📍 ' + loc.address;
+    // Use OpenStreetMap iframe (no API key needed) centred on the venue
+    const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(loc.address)}&output=embed&z=15`;
+    document.getElementById('mapFrame').src = embedUrl;
+    document.getElementById('mapLink').href = loc.mapsUrl;
+    document.getElementById('mapOv').classList.add('open');
+  }
+
+  function closeMap() {
+    document.getElementById('mapOv').classList.remove('open');
+    document.getElementById('mapFrame').src = '';
+  }
+
+  function switchToGallery() {
+    closeMap();
+    openGallery(currentMapHall, 0);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (document.getElementById('mapOv').classList.contains('open') && e.key === 'Escape') closeMap();
+  });
+  // ── Hall gallery data ──
+  const hallGalleries = {
+    'The Grand Majestic': [
+      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900&q=85',
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900&q=85',
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=900&q=85',
+      'https://images.unsplash.com/photo-1511285560929-80b456503681?w=900&q=85',
+      'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=900&q=85',
+      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900&q=85'
+    ],
+    'Royal Garden Palace': [
+      'https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?w=900&q=85',
+      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900&q=85',
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900&q=85',
+      'https://images.unsplash.com/photo-1583939411023-14783179e581?w=900&q=85',
+      'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=900&q=85'
+    ],
+    'The Crystal Ballroom': [
+      'https://images.unsplash.com/photo-1562516155-e0c1ee44059b?w=900&q=85',
+      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900&q=85',
+      'https://images.unsplash.com/photo-1478146059778-26028b07395a?w=900&q=85',
+      'https://images.unsplash.com/photo-1511285560929-80b456503681?w=900&q=85',
+      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900&q=85',
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900&q=85'
+    ],
+    'Heritage Manor': [
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900&q=85',
+      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900&q=85',
+      'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=900&q=85',
+      'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=900&q=85',
+      'https://images.unsplash.com/photo-1583939411023-14783179e581?w=900&q=85',
+      'https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?w=900&q=85'
+    ],
+    'Sunshine Convention Centre': [
+      'https://images.unsplash.com/photo-1578898886226-c4e8e7e8b573?w=900&q=85',
+      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900&q=85',
+      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900&q=85',
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900&q=85',
+      'https://images.unsplash.com/photo-1562516155-e0c1ee44059b?w=900&q=85'
+    ],
+    'Pearl Banquet Hall': [
+      'https://images.unsplash.com/photo-1568495248636-6432b97bd949?w=900&q=85',
+      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900&q=85',
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900&q=85',
+      'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=900&q=85'
+    ],
+    'The Ivory Terrace': [
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=900&q=85',
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900&q=85',
+      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900&q=85',
+      'https://images.unsplash.com/photo-1583939411023-14783179e581?w=900&q=85',
+      'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=900&q=85'
+    ],
+    'The Sapphire Grand': [
+      'https://images.unsplash.com/photo-1549924231-f129b911e442?w=900&q=85',
+      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900&q=85',
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900&q=85',
+      'https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?w=900&q=85',
+      'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=900&q=85',
+      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900&q=85'
+    ],
+    'Lotus Lake Resort': [
+      'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=900&q=85',
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900&q=85',
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=900&q=85',
+      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900&q=85',
+      'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=900&q=85'
+    ],
+    'The Emerald Suite': [
+      'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&q=85',
+      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900&q=85',
+      'https://images.unsplash.com/photo-1562516155-e0c1ee44059b?w=900&q=85',
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900&q=85'
+    ]
+  };
+
+  let currentGallery = [], currentIdx = 0;
+
+  function openGallery(hallName, startIdx) {
+    currentGallery = hallGalleries[hallName] || [];
+    currentIdx = startIdx;
+    document.getElementById('galleryTitle').textContent = '📷 ' + hallName;
+    document.getElementById('galleryOv').classList.add('open');
+    renderGallery();
+  }
+
+  function renderGallery() {
+    const img = document.getElementById('galleryImg');
+    img.style.opacity='0';
+    setTimeout(()=>{
+      img.src = currentGallery[currentIdx];
+      img.style.opacity='1';
+    }, 150);
+    document.getElementById('galleryCounter').textContent = (currentIdx+1)+' / '+currentGallery.length;
+    const thumbsEl = document.getElementById('galleryThumbs');
+    thumbsEl.innerHTML = '';
+    currentGallery.forEach((src,i)=>{
+      const t = document.createElement('img');
+      t.src = src; t.className='gallery-thumb'+(i===currentIdx?' active':'');
+      t.onclick = ()=>{ currentIdx=i; renderGallery(); };
+      thumbsEl.appendChild(t);
+    });
+  }
+
+  function changeImg(dir) {
+    currentIdx = (currentIdx + dir + currentGallery.length) % currentGallery.length;
+    renderGallery();
+  }
+
+  function closeGallery() { document.getElementById('galleryOv').classList.remove('open'); }
+
+  // keyboard nav
+  document.addEventListener('keydown', e=>{
+    if(!document.getElementById('galleryOv').classList.contains('open')) return;
+    if(e.key==='ArrowLeft') changeImg(-1);
+    else if(e.key==='ArrowRight') changeImg(1);
+    else if(e.key==='Escape') closeGallery();
+  });
+
+  // ── Search / Filter ──
+  const allCards = Array.from(document.querySelectorAll('.hall-card'));
+  function filterHalls() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const sort = document.getElementById('sortBy').value;
+    const range = document.getElementById('priceRange').value;
+    let cards = allCards.filter(c=>{
+      return (!q||c.dataset.name.toLowerCase().includes(q)) && (!range||c.dataset.range===range);
+    });
+    if(sort==='rating') cards.sort((a,b)=>b.dataset.rating-a.dataset.rating);
+    else if(sort==='price-low') cards.sort((a,b)=>a.dataset.price-b.dataset.price);
+    else if(sort==='price-high') cards.sort((a,b)=>b.dataset.price-a.dataset.price);
+    else if(sort==='nearest') cards.sort((a,b)=>a.dataset.dist-b.dataset.dist);
+    const grid = document.getElementById('hallsGrid');
+    allCards.forEach(c=>c.style.display='none');
+    cards.forEach(c=>{c.style.display='';grid.appendChild(c);});
+    document.getElementById('count').textContent = cards.length;
+  }
+
+  // ── Booking – navigate to booking page ──
+  function openBook(name, price){
+    window.location.href = 'booking.html?hall=' + encodeURIComponent(name) + '&price=' + encodeURIComponent(price);
+  }
+</script>
+</body>
+</html>
